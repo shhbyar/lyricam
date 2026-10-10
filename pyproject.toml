@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lyricam"
+dynamic = ["version"]
+description = "Transparent, always-on-top synced lyrics overlay (MPRIS on Linux, media session + AIMP on Windows)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "PySide6-Essentials>=6.5",
+    "mutagen>=1.45",
+    "dbus-fast; sys_platform == 'linux'",
+    "winrt-runtime; sys_platform == 'win32'",
+    "winrt-Windows.Media.Control; sys_platform == 'win32'",
+    "winrt-Windows.Foundation; sys_platform == 'win32'",
+    "winrt-Windows.Foundation.Collections; sys_platform == 'win32'",
+    "winrt-Windows.Storage.Streams; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6.6"]
+test = ["pytest>=7"]
+
+[project.scripts]
+lyricam = "lyricam.app:main"
+
+[project.gui-scripts]
+lyricam-gui = "lyricam.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "lyricam.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lyricam = ["assets/*", "assets/fonts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

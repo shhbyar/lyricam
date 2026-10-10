@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WiX v4+ source for the Lyricam installer. Built by build.ps1; variables come from the command line:
+     -d Version=0.4.0  -d AppDir=dist\lyricam  -d IconFile=packaging\windows\lyricam.ico -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Lyricam" Manufacturer="Lyricam" Version="$(Version)"
+           UpgradeCode="4753AFD8-3489-4FD7-8DBB-93DE4870000D" Scope="perUser" Compressed="yes">
+    <SummaryInformation Description="Synced lyrics overlay" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Lyricam is already installed." AllowSameVersionUpgrades="yes" />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="AppIcon" SourceFile="$(IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <!-- Per-user install under %LocalAppData%\Programs\Lyricam: no administrator prompt. -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Lyricam" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(AppDir)\**" />
+    </ComponentGroup>
+
+    <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
+      <Shortcut Id="LyricamShortcut" Name="Lyricam" Description="Synced lyrics overlay"
+                Target="[INSTALLFOLDER]lyricam.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+      <RegistryValue Root="HKCU" Key="Software\Lyricam" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="Main" Title="Lyricam" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>
