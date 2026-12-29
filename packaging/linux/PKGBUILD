@@ -1,0 +1,27 @@
+# Maintainer: you
+# Local build: run packaging/linux/build-arch.sh (it makes the source tarball next to this file).
+pkgname=lyricam
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Transparent, always-on-top synced lyrics overlay (MPRIS + LRCLIB)"
+arch=(any)
+url="https://lrclib.net"
+license=(custom)
+depends=(python pyside6 python-mutagen python-pysocks python-dbus-fast)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$pkgname-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 packaging/linux/lyricam.desktop "$pkgdir/usr/share/applications/lyricam.desktop"
+  install -Dm644 src/lyricam/assets/icon.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/lyricam.png"
+  install -Dm644 src/lyricam/assets/fonts/Sahel-LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/Sahel-LICENSE.txt"
+  install -Dm644 src/lyricam/assets/fonts/Tinos-LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/Tinos-LICENSE.txt"
+}

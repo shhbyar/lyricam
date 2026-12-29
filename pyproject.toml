@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 dependencies = [
     "PySide6-Essentials>=6.5",
     "mutagen>=1.45",
+    "PySocks>=1.7.1",
     "dbus-fast; sys_platform == 'linux'",
     "winrt-runtime; sys_platform == 'win32'",
     "winrt-Windows.Media.Control; sys_platform == 'win32'",

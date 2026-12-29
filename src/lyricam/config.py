@@ -33,6 +33,9 @@ SCHEMA: dict[str, tuple] = {
     "bold": (True, bool, "bold current line"),
     "color": ("#ffffff", str, "text colour"),
     "outline_color": ("#000000", str, "outline colour"),
+    "proxy": (None, STR_OR_NONE, "proxy for LRCLIB requests: socks5h://host:port, socks5://user:pass@host:port, "
+                                 "http://host:port; 'none' forces a direct connection; unset follows the "
+                                 "system/ALL_PROXY settings"),
     "lrclib_url": ("https://lrclib.net", str, "LRCLIB server (use a mirror if lrclib.net is blocked)"),
     "embed": (False, bool, "write found lyrics into the audio file's tags (Linux only)"),
     "embed_overwrite": (False, bool, "with embed: replace existing, different synced lyrics"),

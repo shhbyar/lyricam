@@ -75,14 +75,14 @@ def test_http_retries_503_but_not_404(monkeypatch):
             raise urllib.error.HTTPError("u", 503, "x", {}, None)
         return Resp(b'{"ok": 1}')
 
-    monkeypatch.setattr(lyrics.urllib.request, "urlopen", flaky)
+    monkeypatch.setattr(lyrics.net, "urlopen", flaky)
     monkeypatch.setattr(lyrics.time, "sleep", lambda s: None)
     assert lyrics._http_json("/api/get", {}) == {"ok": 1} and calls["n"] == 3
 
     def gone(req, timeout=0):
         raise urllib.error.HTTPError("u", 404, "x", {}, None)
 
-    monkeypatch.setattr(lyrics.urllib.request, "urlopen", gone)
+    monkeypatch.setattr(lyrics.net, "urlopen", gone)
     assert lyrics._http_json("/api/get", {}) is None
 
 

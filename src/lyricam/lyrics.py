@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
-from . import __version__
+from . import __version__, net
 from .lrc import _STAMP, parse_lrc
 from .util import cache_dir, log
 
@@ -126,7 +126,7 @@ def _http_json(path: str, params: dict, timeout: float = 10, retries: int = 3):
     last: Exception | None = None
     for attempt in range(retries):
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with net.urlopen(req, timeout=timeout) as resp:
                 return json.load(resp)
         except urllib.error.HTTPError as exc:
             if exc.code in (400, 404):
@@ -134,7 +134,7 @@ def _http_json(path: str, params: dict, timeout: float = 10, retries: int = 3):
             if exc.code < 500 and exc.code != 429:
                 raise
             last = exc
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+        except OSError as exc:  # URLError, timeouts, resets and SOCKS errors are all OSErrors
             last = exc
         log(f"{path}: {last!r} (attempt {attempt + 1}/{retries})")
         if attempt < retries - 1:

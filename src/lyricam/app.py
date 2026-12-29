@@ -14,7 +14,7 @@ from PySide6.QtCore import QTimer, QUrl, Qt
 from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from . import __version__, lyrics
+from . import __version__, lyrics, net
 from .config import SCHEMA, Config
 from .fonts import assets_dir, load_fonts, user_fonts_dir
 from .overlay import Bridge, Overlay
@@ -51,6 +51,8 @@ def parse_args(argv=None):
     ap.add_argument("--print-config", action="store_true", help="show the config file path and the effective settings")
     ap.add_argument("--list-players", action="store_true",
                     help="Windows: list the apps Windows sees as media sessions, then exit")
+    ap.add_argument("--check-network", action="store_true",
+                    help="test the connection to LRCLIB (through the configured proxy) and exit")
     ap.add_argument("--version", action="store_true")
     for key, (_default, types, help_text) in SCHEMA.items():
         flag = "--" + key.replace("_", "-")
@@ -61,6 +63,23 @@ def parse_args(argv=None):
                    float if isinstance(types, tuple) and float in types else int
             ap.add_argument(flag, dest=key, type=kind, default=None, help=help_text)
     return ap.parse_args(argv)
+
+
+def check_network(proxy_problem: str | None) -> int:
+    import time
+
+    print(f"server: {lyrics.LRCLIB_URL}")
+    print(f"proxy:  {net.describe()}")
+    if proxy_problem:
+        print(f"warning: {proxy_problem}")
+    started = time.monotonic()
+    try:
+        results = lyrics._http_json("/api/search", {"q": "hello"}, timeout=15, retries=1)
+    except Exception as exc:  # report, don't crash: this is a diagnostic
+        print(f"FAILED after {time.monotonic() - started:.1f}s: {exc!r}")
+        return 1
+    print(f"OK in {time.monotonic() - started:.1f}s ({len(results or [])} results)")
+    return 0
 
 
 def main(argv=None) -> int:
@@ -78,6 +97,14 @@ def main(argv=None) -> int:
         print(cfg.describe())
         return 0
 
+    proxy_problem = net.configure(cfg.proxy)
+    if proxy_problem:
+        cfg.problems.append(proxy_problem)
+    lyrics.LRCLIB_URL = (os.environ.get("LRCLIB_URL") or cfg.lrclib_url).rstrip("/")
+
+    if args.check_network:
+        return check_network(proxy_problem)
+
     if args.list_players:
         if sys.platform != "win32":
             sys.exit("--list-players is for Windows. On Linux try: busctl --user list | grep mpris")
@@ -93,8 +120,6 @@ def main(argv=None) -> int:
             import mutagen  # noqa: F401
         except ImportError:
             sys.exit("embed needs mutagen: pip install mutagen")
-
-    lyrics.LRCLIB_URL = (os.environ.get("LRCLIB_URL") or cfg.lrclib_url).rstrip("/")
 
     # Wayland clients can't pick their position or force "always on top",
     # so run through XWayland, where both work.

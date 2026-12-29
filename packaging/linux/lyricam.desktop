@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lyricam
+Comment=Synced lyrics overlay
+Exec=lyricam
+Icon=lyricam
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+StartupNotify=false
